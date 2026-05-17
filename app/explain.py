@@ -23,15 +23,19 @@ def get_explanation(model, image_path: str, target_class: int = None) -> np.ndar
         RGB numpy array with the CAM overlay.
     """
     transform = transforms.Compose([
-        transforms.Resize((224, 224)),
-        transforms.ToTensor(),
-    ])
+    transforms.Resize((224, 224)),
+    transforms.ToTensor(),
+    transforms.Normalize(
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+    )
+])
 
     raw = Image.open(image_path).convert("RGB")
     input_tensor = transform(raw).unsqueeze(0)
 
-    # Target the last conv layer of EfficientNet-B0
-    target_layers = [model.conv_head]
+    # Target the last conv layer of custom CNN
+    target_layers = [model.conv4]
 
     with GradCAM(model=model, target_layers=target_layers) as cam:
         grayscale_cam = cam(
